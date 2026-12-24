@@ -40,7 +40,7 @@ Run node expansion-test.cjs and node mechanics-test.cjs for the new encounters, 
 
 Click Name or Seed in New Run to type directly. Tab switches fields. Leave Seed empty for a random run.
 
-Type **2wunnei** in Name to open the armory. Hover over any blade for its starting stats and ultimate, then click to choose it. You can enter your own knight name afterward. Change Blade reopens the menu, and Use Starter Gun clears the selection.
+Type an admin code in Name to open the armory. Hover over any blade for its starting stats and ultimate, then click to choose it. You can enter your own knight name afterward. Change Blade reopens the menu, and Use Starter Gun clears the selection.
 
 ![The ten karambits in table order](Karambits.png)
 
