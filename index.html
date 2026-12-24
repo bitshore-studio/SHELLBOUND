@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHELLBOUND</title>
+<style>
+@font-face{font-family:Vault;src:url(vault-grid.otf);font-weight:100 900}
+@font-face{font-family:Pixel;src:url(pixel.ttf)}
+body{margin:0;background:#080912;overflow:hidden}
+canvas{image-rendering:auto!important;cursor:none}
+#bitshore{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#080912;touch-action:none}
+#bitshore canvas{width:100vw;height:100vh;image-rendering:pixelated!important;cursor:default}
+</style>
+<body>
+<div id="bitshore">
+<canvas width="288" height="194" role="img" aria-label="Bitshore Studio"></canvas>
+<svg hidden style="display:none">
+ <g id="word" fill="#fff4da" fill-rule="evenodd">
+  <path d="M6 41h3v4h5v1h1v7h-1v1H6zM9 47v5h3v-5zM17 41h3v2h-3zM17 45h3v9h-3zM24 42h3v3h3v2h-3v5h3v2h-5v-1h-1v-6h-2v-2h2z"/>
+  <path d="M33 45h8v2h-6v1h5v1h1v4h-1v1h-8v-2h6v-2h-5v-1h-1v-3h1zM43 41h3v4h5v1h1v8h-3v-7h-3v7h-3zM55 45h7v1h1v7h-1v1h-7v-1h-1v-7h1zM57 47v5h3v-5zM65 45h3v1h1v-1h4v3h-4v1h-1v5h-3zM76 45h7v1h1v5h-6v1h6v2h-8v-1h-1v-7h1zM78 47v2h3v-2z"/>
+  <path fill="#ff9960" d="M87 51h3v3h-3z"/>
+ </g>
+</svg>
+</div>
+<script>
+(()=>{
+ const splash=document.getElementById('bitshore')
+ const ctx=splash.querySelector('canvas').getContext('2d')
+ function fitScene(){
+   const scale=Math.max(.5,Math.min(innerWidth*.86,innerHeight*1.25,1040)/288)
+   ctx.canvas.width=Math.round(innerWidth/scale)
+   ctx.canvas.height=Math.round(innerHeight/scale)
+ }
+ fitScene()
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const word=Array.from(splash.querySelectorAll('path'),p=>[new Path2D(p.getAttribute('d')),p.getAttribute('fill')||'#fff4da'])
+ const studio=['0111110000011100000111110','1111100100001000010000100','1000110001100011000101110','1111010001100011000111110','1111100100001000010011111','0111010001100011000101110']
+ const {sin,cos,round,abs,floor,sqrt}=Math
+ function box(x,y,w,h,color){
+   ctx.fillStyle=color
+   ctx.fillRect(round(x),round(y),round(w),round(h))
+ }
+ function pine(x,y,h){
+   box(x,y-h,1,h,'#10132b')
+   for(let i=2;i<h-2;i++){
+     const r=floor(i*.22*(1+(i%5)*.13))
+     box(x-r,y-h+i,2*r+1,1,'#121630')
+     if(i%4===0)box(x+r,y-h+i,1,1,'#514069')
+   }
+ }
+ function landscape(t){
+   let seed=73
+   function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+   // Small stars and thin clouds framing the sun.
+   for(let i=0;i<47;i++){
+     const x=46+rand()*196,y=6+rand()*43
+     if(i%8===0){box(x-1,y,3,1,'#ffc697');box(x,y-2,1,5,'#ffc697')}
+     box(x,y,1,1,sin(t*4+i)>0?'#fff4cb':'#806f93')
+   }
+   const sunset=['#fff6ad','#ffe388','#ffca67','#ffac55','#ff8751','#ff6657','#ed5061']
+   for(let y=0;y<57;y++){
+     const r=round(sqrt(34*34-(y-34)**2))
+     if(![38,46,47,52,53,56].includes(y))box(144-r,15+y,r*2,1,sunset[floor(y/9)])
+   }
+   for(const [x,y,w] of [[78,40,43],[163,33,36],[182,45,41],[62,49,26]]){
+     box(x,y,w,1,'#ed8186');box(x+6,y-2,w*.55,2,'#944e76');box(x+11,y-4,w*.21,2,'#68416b')
+   }
+   for(const [x,y] of [[169,25],[181,19],[189,26]]){
+     const u=x+floor(t*3)
+     box(u,y,2,1,'#ffdfa4');box(u-2,y-1,2,1,'#ffdfa4');box(u+2,y-1,2,1,'#ffdfa4')
+   }
+   // Water tapers into the foreground. Broken bands follow the swells.
+   for(let j=0;j<42;j++){
+     const w=125-floor(99*(j/42)**1.7)-floor(rand()*6)
+     box(144-w,72+j,w*2,1,['#554b86','#364d86','#1b5683','#15517a','#13375d','#11203c'][floor(j/7)])
+     for(let i=0;i<10;i++){
+       const x=144+(rand()*2-1)*(w-10)
+       box(x+sin(t*3+i+j)*3,72+j,2+rand()*9,1,['#2c86a2','#26648d','#69cacc','#183458'][floor(rand()*4)])
+     }
+     const r=(35-j*.65)*(.6+rand()*.5)
+     const offset=sin(j*2+t*4)*5
+     if(j%4!==3)box(144-r+offset,72+j,r*2,1,j<17?'#fb8170':'#b06383')
+     if(j%3!==2)box(144-r*.7-offset,72+j,r*1.4,1,j<21?'#ffdc84':'#ff9969')
+   }
+   for(let side=0;side<2;side++){
+     ctx.save()
+     if(side){ctx.translate(288,0);ctx.scale(-1,1)}
+     for(let x=23;x<123;x++){
+       const y=floor(45+x*.22+4*sin(x*.15+side)+2*sin(x*.34)+rand()*2)
+       if(y<72){box(x,y,1,72-y,'#854c79');box(x,y,1,2,'#c66b82')}
+       const yy=floor(54+x*.18+3*sin(x*.12+side))
+       if(yy<74)box(x,yy,1,74-yy,'#49396a')
+     }
+     for(let x=20;x<92;x+=5)pine(x,51+x*.25,round((10+rand()*27)*(1.2-x/100)))
+     for(let x=15;x<102;x++){
+       const top=floor(48+x*.33+3*sin(x*.18+side)+rand()*2)
+       const bottom=floor(74+10*sin((x-15)/87*3.14)+x*.09)
+       const edge=sin(x*.36+side)+sin(x*.91)
+       box(x,top,1,bottom-top,'#11152e')
+       box(x,top,1,1+rand()*3,'#61406b')
+       if(edge>.2)box(x,top+2,1,rand()*(bottom-top-2),'#302654')
+       if(edge>1.4)box(x,top,1,6,'#965072')
+     }
+     for(const [x,y,w] of [[26,78,25],[48,88,32],[78,94,19],[96,101,14],[64,100,10],[109,90,8]]){
+       box(x,y,w,2,'#0c162d');box(x+3,y-3,w-5,3,'#202449');box(x+4,y-4,w-7,1,'#77537a')
+       const drift=sin(t*4+x)*2
+       box(x+drift,y+2,w+4,1,'#58cfde');box(x+w-5+drift,y+1,8,1,'#c6fff2')
+       box(x+4-drift,y+4,w*.62,1,'#2484ab')
+     }
+     ctx.restore()
+   }
+ }
+ function draw(t){
+   ctx.resetTransform()
+   ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height)
+   ctx.translate(round((ctx.canvas.width-288)/2),round((ctx.canvas.height-194)/2))
+   landscape(t)
+   ctx.save()
+   ctx.translate(0,-2);ctx.scale(3,3)
+   for(const [path,color] of word){ctx.fillStyle=color;ctx.fill(path,'evenodd')}
+   ctx.restore()
+   studio.forEach((letter,k)=>{
+     for(let i=0;i<25;i++)if(letter[i]==='1')box(94+18*k+i%5*2,173+floor(i/5)*2,2,2,'#86e6de')
+   })
+   ctx.resetTransform()
+ }
+ // Four offset breakers travel from the upper left to the lower right.
+ const breakers=[
+   ['#183456','#225477','#368ba6','#78c8d8'],
+   ['#134168','#196b91','#39afc3','#a2e6ef'],
+   ['#105579','#188da9','#54d4d6','#c4f8ed'],
+   ['#176886','#21a4b6','#62e2dc','#edfff5']
+ ]
+ function wave(progress,t,exiting){
+   const {width,height}=ctx.canvas
+   if(progress>=1){
+     if(exiting)box(0,0,width,height,'#080912')
+     return
+   }
+   const direction=exiting?-1:1
+   for(let x=0;x<width;x++){
+     const front=-112+progress*(width*.8+height+224)-x*.8
+     for(let i=0;i<breakers.length;i++){
+       const phase=x*.052+i*1.74-t*(5+i*.65)
+       const y=round(front+direction*(i*23-35)+13*sin(phase)+6*sin(phase*2.3+i)+2*sin(x*.49+t*8))
+       const [deep,water,crest,foam]=breakers[i]
+       if(i===0)box(x,y,1,direction*(height+width+200),'#080912')
+       box(x,y,1,direction*(44+6*cos(phase)),deep)
+       box(x,y,1,direction*(19+5*sin(phase*1.7)),water)
+       box(x,y,1,direction*(8+3*cos(phase*2)),crest)
+       box(x,y,1,direction*(2+sin(x*2+t*7)+cos(phase)),foam)
+       if((x+i)%5===0)box(x,y-direction*(4+3*cos(x+t*5)),2,1,foam)
+       if(sin(phase*4)>.45)box(x,y+direction*(11+2*cos(phase)),1,1,crest)
+     }
+   }
+ }
+ const waveDuration=2600, holdDuration=1750, fadeDuration=1050
+ const start=performance.now()
+ let exitTime,last=-100
+ function blockGameKeys(event){event.stopImmediatePropagation()}
+ window.addEventListener('keydown',blockGameKeys,true)
+ window.addEventListener('resize',fitScene)
+ function frame(now){
+   const elapsed=now-start
+   if(!exitTime && elapsed>=waveDuration+holdDuration && typeof ready!=='undefined' && ready){
+     exitTime=now
+     splash.classList.add('out')
+   }
+
+   const sinceExit=exitTime ? now-exitTime : 0
+   if(sinceExit>=waveDuration+fadeDuration){
+     window.removeEventListener('resize',fitScene)
+     splash.remove()
+     window.removeEventListener('keydown',blockGameKeys,true)
+     return
+   }
+   if(sinceExit>=waveDuration){
+     ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height)
+     const u=(sinceExit-waveDuration)/fadeDuration
+     splash.style.opacity=1-u*u*(3-2*u)
+   }else if(now-last>=30){
+     last=now
+     draw(reduced?0:elapsed/1000)
+     if(!reduced){
+       const progress=exitTime?sinceExit/waveDuration:elapsed/waveDuration
+       wave(progress,elapsed/2200,!!exitTime)
+     }
+   }
+   requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+})()
+</script>
+<script src="phaser.min.js"></script><script src="game.js"></script>
+</body></html>

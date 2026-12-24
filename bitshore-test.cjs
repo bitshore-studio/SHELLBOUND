@@ -1,0 +1,36 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true})
+ try{
+ await Promise.all(['SHELLBOUND.html','index.html'].map(async file=>{
+ const p=await browser.newPage({viewport:{width:1024,height:640}})
+ p.on('pageerror',console.error)
+ for(const reload of [false,true]){
+ if(reload)await p.reload()
+ else await p.goto(require('url').pathToFileURL(process.cwd()+'/'+file).href)
+ await p.waitForFunction('ready',{},{timeout:6000})
+ await p.mouse.click(320,180)
+ for(const key of ['b','Escape','Space','Enter'])await p.keyboard.press(key)
+ await p.waitForTimeout(3000)
+ assert.equal(await p.evaluate('mode'),'title')
+ if(!reload && file==='SHELLBOUND.html')await p.screenshot({path:'Bitshore.png'})
+ await p.waitForFunction(()=>document.querySelector('#bitshore.out') !== null,null,{timeout:4000})
+ await p.waitForTimeout(2100)
+ assert.equal(await p.locator("#bitshore").evaluate(el=>getComputedStyle(el).opacity),"1")
+ await p.waitForFunction("Number(document.querySelector('#bitshore').style.opacity || 1)<0.65",null,{timeout:1400})
+ const alpha=await p.locator("#bitshore").evaluate(el=>Number(el.style.opacity))
+ assert(alpha>0.2 && alpha<0.65)
+ await p.keyboard.press("b")
+ assert.equal(await p.evaluate("mode"),"title")
+ await p.waitForSelector('#bitshore',{state:'detached',timeout:1800})
+ const elapsed=await p.evaluate('performance.now()')
+ assert(elapsed>=7950 && elapsed<8500)
+ assert.equal(await p.evaluate('mode'),'title')
+ await p.keyboard.press('b')
+ assert.equal(await p.evaluate('mode'),'guide')
+ console.log(file,reload?'reload':'launch',elapsed)
+ }
+ }))
+ }finally{await browser.close()}
+})()
